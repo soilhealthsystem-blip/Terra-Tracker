@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TerraTracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+        }
+
+        .overview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .overview-title h1 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .overview-title p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Left column smaller cards */
+        .left-metric-card {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .left-metric-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background-color: var(--primary-green);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .left-metric-card .metric-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--icon-bg);
+            color: var(--primary-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .left-metric-card .metric-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .left-metric-card .metric-info h3 {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+
+        .left-metric-card .metric-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Right Panel styling */
+        .right-panel-card {
+            padding: 2rem;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .nutrients-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .nutrient-card {
+            background-color: var(--input-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 120px;
+        }
+
+        .nutrient-card h3 {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .nutrient-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .nutrient-card .metric-value {
+            font-size: 1.20rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .nutrient-card .metric-status {
+            font-size: 0.80rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            background-color: var(--badge-bg);
+            color: var(--primary-orange);
+            text-transform: uppercase;
+        }
+
+        .recommendation-card {
+            position: relative;
+            overflow: hidden;
+            padding: 2rem;
+        }
+
+        .rec-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .rec-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--icon-bg);
+            color: var(--icon-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .rec-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .rec-content {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .rec-content p {
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .rec-bg-icon {
+            position: absolute;
+            right: 2rem;
+            bottom: -1rem;
+            font-size: 12rem;
+            color: var(--icon-color);
+            opacity: 0.05;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(108, 184, 108, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(108, 184, 108, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(108, 184, 108, 0);
+            }
+        }
+
+        select#language-switcher {
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            outline: none;
+            padding-right: 0.5rem;
+            width: auto;
+        }
+
+        /* Crop Selector */
+        .crop-selector-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .crop-selector-row label {
+            color: var(--primary-green);
+            font-size: 1rem;
+        }
+
+        #crop-selector {
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: auto;
+        }
+
+        /* Chart Section */
+        .chart-card {
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            margin-bottom: 1rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        /* Mobile Dashboard Responsive */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1rem 3%;
+            }
+
+            .overview-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .nutrients-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nutrient-card .metric-value {
+                font-size: 1.6rem;
+            }
+
+            .chart-container {
+                height: 220px;
+            }
+
+            .recommendation-card {
+                padding: 1.2rem;
+            }
+
+            .rec-bg-icon {
+                font-size: 6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="Logo.jpeg" alt="TerraTracker Logo">
+            <span>TerraTracker</span>
+        </div>
+        <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="nav-links" id="nav-links">
+            <a href="index.html" data-i18n="nav_home">Home</a>
+            <a href="dashboard.html" class="active" data-i18n="nav_dashboard">Dashboard</a>
+            <a href="dashboard.html" data-i18n="nav_report">Soil Report</a>
+            <a href="dashboard.html" data-i18n="nav_rec">Recommendations</a>
+        </div>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <i class="fa-solid fa-gear" style="color: var(--text-secondary); cursor: pointer;"
+                onclick="alert('Settings panel is currently mocked.')"></i>
+            <div class="custom-select badge">
+                <select id="language-switcher">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="te">తెలుగు</option>
+                </select>
+            </div>
+            <a href="index.html" class="btn btn-text"
+                style="color: #d32f2f; display: flex; align-items: center; gap: 0.4rem;">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> <span data-i18n="btn_logout">Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="dashboard-container animate-fade-in">
+
+        <div class="card overview-header">
+            <div class="overview-title">
+                <h1 data-i18n="dash_overview">Your Field Overview</h1>
+                <div class="crop-selector-row">
+                    <!-- Soil Selector -->
+                    <label for="soil-selector" style="margin-left: 1rem;"><i
+                            class="fa-solid fa-layer-group"></i></label>
+                    <select id="soil-selector">
+                        <option value="general" data-i18n="soil_general">Select Soil Type</option>
+                        <option value="red" data-i18n="soil_red">🟤 Red Soil</option>
+                        <option value="black" data-i18n="soil_black">⚫ Black Soil</option>
+                    </select>
+                    <script>
+                        // 1. Instantly enforce the default value chosen from the login page!
+                        const defaultSoil = localStorage.getItem("selectedSoil");
+                        const soilSelectorEl = document.getElementById("soil-selector");
+                        if (defaultSoil && soilSelectorEl) {
+                            soilSelectorEl.value = defaultSoil;
+                        }
+
+                        // 2. Setup the redirect logic instantly so it ALWAYS works
+                        if (soilSelectorEl) {
+                            soilSelectorEl.addEventListener("change", async function (e) {
+                                console.log("Soil changing! Redirecting to login...");
+                                localStorage.setItem("selectedSoil", e.target.value);
+
+                                // Attempt clean firebase logout if available
+                                if (window.auth && typeof window.auth.signOut === "function") {
+                                    try { await window.auth.signOut(); } catch (err) { console.error(err); }
+                                }
+
+                                // Force redirect
+                                window.location.href = "login.html";
+                            });
+                        }
+                    </script>
+                </div>
+            </div>
+            <div class="badge">
+                <span class="dot pulse-dot"></span>
+                <span data-i18n="dash_sync">Live Firebase Sync</span>
+            </div>
+        </div>
+
+        <div class="dashboard-layout">
+            <div class="left-column">
+                <!-- Card 1: Soil Temperature -->
+                <div class="left-metric-card">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-temperature-half"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 data-i18n="dash_temp">Soil Temperature</h3>
+                        <div class="metric-value" id="val-soil-temp">--°C</div>
+                        <div class="metric-status status-optimal" id="status-soil-temp" style="display:none;">Loading...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Air Temperature -->
+                <div class="left-metric-card">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-sun" style="color: var(--primary-orange);"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 data-i18n="dash_air_temp">Air Temperature</h3>
+                        <div class="metric-value" id="val-air-temp">--°C</div>
+                        <div class="metric-status status-optimal" id="status-air-temp" style="display:none;">Loading...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Soil Moisture -->
+                <div class="left-metric-card">
+                    <div class="metric-icon" style="color: #4facfe;">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 data-i18n="dash_moist">Soil Moisture</h3>
+                        <div class="metric-value" id="val-moisture">--%</div>
+                        <div class="metric-status status-optimal" id="status-moisture" style="display:none;">Loading...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Humidity -->
+                <div class="left-metric-card">
+                    <div class="metric-icon" style="color: #4facfe;">
+                        <i class="fa-solid fa-water"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 data-i18n="dash_humidity">Humidity</h3>
+                        <div class="metric-value" id="val-humidity">--%</div>
+                        <div class="metric-status status-optimal" id="status-humidity" style="display:none;">Loading...
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="right-column">
+                <div class="card right-panel-card">
+                    <h2 class="panel-title">Soil Nutrients & pH Analysis</h2>
+                    <div class="nutrients-grid">
+                        <!-- Card 6: Nitrogen -->
+                        <div class="nutrient-card">
+                            <h3 data-i18n="dash_nitrogen">Nitrogen (N)</h3>
+                            <div class="nutrient-bottom">
+                                <div class="metric-value" id="val-nitrogen">--</div>
+                                <div class="metric-status" id="status-nitrogen">Loading...</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 7: Phosphorus -->
+                        <div class="nutrient-card">
+                            <h3 data-i18n="dash_phosphorus">Phosphorus (P)</h3>
+                            <div class="nutrient-bottom">
+                                <div class="metric-value" id="val-phosphorus">--</div>
+                                <div class="metric-status" id="status-phosphorus">Loading...</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 8: Potassium -->
+                        <div class="nutrient-card">
+                            <h3 data-i18n="dash_potassium">Potassium (K)</h3>
+                            <div class="nutrient-bottom">
+                                <div class="metric-value" id="val-potassium">--</div>
+                                <div class="metric-status" id="status-potassium">Loading...</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 9: pH Level -->
+                        <div class="nutrient-card">
+                            <h3 data-i18n="dash_ph">pH Level</h3>
+                            <div class="nutrient-bottom">
+                                <div class="metric-value" id="val-ph">--</div>
+                                <div class="metric-status" id="status-ph">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card recommendation-card">
+            <div class="rec-header"
+                style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 0.8rem;">
+                    <div class="rec-icon">
+                        <i class="fa-regular fa-lightbulb"></i>
+                    </div>
+                    <h2 class="rec-title" data-i18n="rec_title">Recommendation</h2>
+                </div>
+                <button id="read-aloud-btn"
+                    style="background: var(--card-bg-hover); color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-family: inherit; font-weight: 500; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <i class="fa-solid fa-volume-high"></i> <span data-i18n="btn_read_aloud">Read Aloud</span>
+                </button>
+            </div>
+            <div class="rec-content">
+                <p id="rec-text">
+                    <span style="color: var(--text-secondary); font-style: italic;">
+                        Loading recommendations...
+                    </span>
+                </p>
+            </div>
+            <i class="fa-solid fa-plant-wilt rec-bg-icon"></i>
+        </div>
+
+    </main>
+
+    <!-- Chart.js — lightweight charting library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Firebase SDK — loaded from Google's CDN (like Font Awesome) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+    <!-- Your existing scripts -->
+    <script src="translations.js"></script>
+    <script src="script.js"></script>
+
+    <!-- Firebase connection logic (must be AFTER the SDK scripts above) -->
+    <script src="firebase-config.js"></script>
+</body>
+
+</html>
